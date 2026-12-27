@@ -1,1 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Читалка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #111;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(24, 24, 24, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      z-index: 10;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+      background: #1e1e1e;
+      color: #fff;
+      font-size: 15px;
+    }
+    .reader {
+      max-width: 900px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+    .reader img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #1a1a1a;
+    }
+    .err {
+      padding: 12px;
+      margin: 12px;
+      border-radius: 8px;
+      background: #2b1515;
+      color: #ff9e9e;
+      font-size: 13px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <select id="chapterSelect"></select>
+  </header>
+  <main class="reader" id="reader"></main>
 
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    const chapters = [
+      {
+        title: "Глава 1",
+        folder: "chapters/ch1",
+        files: [
+          "IMG_5541.jpeg",
+          "IMG_5542.jpeg",
+          "IMG_5543.jpeg",
+          "IMG_5544.jpeg",
+          "IMG_5545.jpeg",
+          "IMG_5546.jpeg",
+          "IMG_5547.jpeg",
+          "IMG_5548.jpeg",
+          "IMG_5549.jpeg",
+          "IMG_5550.jpeg",
+          "IMG_5551.jpeg",
+          "IMG_5552.jpeg",
+          "Без названия18_20261227221857.png"
+        ]
+      }
+    ];
+
+    const select = document.getElementById("chapterSelect");
+    const reader = document.getElementById("reader");
+
+    chapters.forEach((ch, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = ch.title;
+      select.appendChild(opt);
+    });
+
+    function buildUrl(folder, file) {
+      const encodedFile = file
+        .split("/")
+        .map(part => encodeURIComponent(part))
+        .join("/");
+      return `${folder}/${encodedFile}`;
+    }
+
+    function renderChapter(idx) {
+      const ch = chapters[idx];
+      reader.innerHTML = "";
+
+      ch.files.forEach((file) => {
+        const src = buildUrl(ch.folder, file);
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = file;
+        img.loading = "lazy";
+        img.onerror = () => {
+          const box = document.createElement("div");
+          box.className = "err";
+          box.textContent = `Не загрузилось: ${file}`;
+          img.replaceWith(box);
+        };
+        reader.appendChild(img);
+      });
+    }
+
+    renderChapter(0);
+    select.addEventListener("change", (e) => renderChapter(Number(e.target.value)));
+  </script>
+</body>
+</html>
